@@ -20,6 +20,30 @@ sigmaos-dnf search <query>
 
 # Update system
 sigmaos-dnf update
+
+# Show package info
+sigmaos-dnf info <package>
+
+# List installed packages
+sigmaos-dnf list [query]
+
+# Check system consistency
+sigmaos-dnf check [package]
+
+# List package files
+sigmaos-dnf files <package>
+
+# Clean package cache
+sigmaos-dnf clean
+
+# Upgrade system
+sigmaos-dnf upgrade
+
+# Remove unused dependencies
+sigmaos-dnf autoremove
+
+# Show transaction history
+sigmaos-dnf history
 ```
 
 ## Component Metadata

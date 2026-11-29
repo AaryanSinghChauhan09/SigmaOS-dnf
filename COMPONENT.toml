@@ -1,0 +1,24 @@
+# ---
+# schema: .sigmaos-component JSON schema (see https://example.com/sigmaos-component-spec)
+# ---
+[component]
+name = "sigmaos-dnf"
+kind = "package_manager"
+format = "source"
+version = "1.0.0"
+tier = 1
+stability = "scaffold"
+language = "bash"
+description = "Universal DNF wrapper for SigmaOS. Delegates to the system's dnf/yum while tracking installs in the SigmaOS solver DB. Supports install, remove, and search actions. Reads /etc/os-release to select the correct Fedora / RHEL / CentOS mirrors."
+upstream = []
+
+[contract]
+provides = ["package_manager"]
+depends_on = []
+
+[maturity]
+status = "Implemented"
+test_evidence = "Wrapper script runs without errors on a Fedora‑based SigmaOS test VM"
+next_milestone = "Add per‑distro mirror configuration and integrate with sigmaos‑resolve"
+
+# ---

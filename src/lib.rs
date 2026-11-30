@@ -44,36 +44,62 @@ impl DnfManager {
         let mut packages = HashMap::new();
         if state_path.exists() {
             #[derive(Deserialize)]
-            struct Persist { packages: Vec<Package> }
+            struct Persist {
+                packages: Vec<Package>,
+            }
             let content = fs::read_to_string(&state_path)?;
             if let Ok(p) = serde_json::from_str::<Persist>(&content) {
-                for pkg in p.packages { packages.insert(pkg.name.clone(), pkg); }
+                for pkg in p.packages {
+                    packages.insert(pkg.name.clone(), pkg);
+                }
             }
         }
-        Ok(Self { packages, state_path })
+        Ok(Self {
+            packages,
+            state_path,
+        })
     }
 
     pub fn save(&self) -> Result<(), DnfError> {
         #[derive(Serialize)]
-        struct Persist<'a> { packages: Vec<&'a Package> }
-        if let Some(parent) = self.state_path.parent() { fs::create_dir_all(parent)?; }
-        let p = Persist { packages: self.packages.values().collect() };
+        struct Persist<'a> {
+            packages: Vec<&'a Package>,
+        }
+        if let Some(parent) = self.state_path.parent() {
+            fs::create_dir_all(parent)?;
+        }
+        let p = Persist {
+            packages: self.packages.values().collect(),
+        };
         fs::write(&self.state_path, serde_json::to_string_pretty(&p)?)?;
         Ok(())
     }
 
     pub fn check_dnf_available(&self) -> Result<(), DnfError> {
         let result = Command::new("which").arg("dnf").output()?;
-        if !result.status.success() { return Err(DnfError::DnfNotFound); }
+        if !result.status.success() {
+            return Err(DnfError::DnfNotFound);
+        }
         Ok(())
     }
 
     pub fn install(&mut self, packages: &[String]) -> Result<(), DnfError> {
         self.check_dnf_available()?;
         let result = Command::new("dnf").arg("install").args(packages).output()?;
-        if !result.status.success() { return Err(DnfError::CommandFailed(format!("dnf install failed"))); }
+        if !result.status.success() {
+            return Err(DnfError::CommandFailed(format!("dnf install failed")));
+        }
         for pkg in packages {
-            self.packages.insert(pkg.clone(), Package { name: pkg.clone(), version: None, release: None, installed: true, installed_at: Some(Utc::now()) });
+            self.packages.insert(
+                pkg.clone(),
+                Package {
+                    name: pkg.clone(),
+                    version: None,
+                    release: None,
+                    installed: true,
+                    installed_at: Some(Utc::now()),
+                },
+            );
         }
         Ok(())
     }
@@ -81,9 +107,14 @@ impl DnfManager {
     pub fn remove(&mut self, packages: &[String]) -> Result<(), DnfError> {
         self.check_dnf_available()?;
         let result = Command::new("dnf").arg("remove").args(packages).output()?;
-        if !result.status.success() { return Err(DnfError::CommandFailed(format!("dnf remove failed"))); }
+        if !result.status.success() {
+            return Err(DnfError::CommandFailed(format!("dnf remove failed")));
+        }
         for pkg in packages {
-            if let Some(p) = self.packages.get_mut(pkg) { p.installed = false; p.installed_at = None; }
+            if let Some(p) = self.packages.get_mut(pkg) {
+                p.installed = false;
+                p.installed_at = None;
+            }
         }
         Ok(())
     }
@@ -91,28 +122,36 @@ impl DnfManager {
     pub fn update(&self) -> Result<(), DnfError> {
         self.check_dnf_available()?;
         let result = Command::new("dnf").arg("update").output()?;
-        if !result.status.success() { return Err(DnfError::CommandFailed(format!("dnf update failed"))); }
+        if !result.status.success() {
+            return Err(DnfError::CommandFailed(format!("dnf update failed")));
+        }
         Ok(())
     }
 
     pub fn upgrade(&self) -> Result<(), DnfError> {
         self.check_dnf_available()?;
         let result = Command::new("dnf").arg("upgrade").arg("-y").output()?;
-        if !result.status.success() { return Err(DnfError::CommandFailed(format!("dnf upgrade failed"))); }
+        if !result.status.success() {
+            return Err(DnfError::CommandFailed(format!("dnf upgrade failed")));
+        }
         Ok(())
     }
 
     pub fn search(&self, query: &str) -> Result<String, DnfError> {
         self.check_dnf_available()?;
         let result = Command::new("dnf").arg("search").arg(query).output()?;
-        if !result.status.success() { return Err(DnfError::CommandFailed(format!("dnf search failed"))); }
+        if !result.status.success() {
+            return Err(DnfError::CommandFailed(format!("dnf search failed")));
+        }
         Ok(String::from_utf8_lossy(&result.stdout).to_string())
     }
 
     pub fn info(&self, package: &str) -> Result<String, DnfError> {
         self.check_dnf_available()?;
         let result = Command::new("dnf").arg("info").arg(package).output()?;
-        if !result.status.success() { return Err(DnfError::CommandFailed(format!("dnf info failed"))); }
+        if !result.status.success() {
+            return Err(DnfError::CommandFailed(format!("dnf info failed")));
+        }
         Ok(String::from_utf8_lossy(&result.stdout).to_string())
     }
 
@@ -123,35 +162,49 @@ impl DnfManager {
         } else {
             Command::new("dnf").arg("list").arg("installed").output()?
         };
-        if !result.status.success() { return Err(DnfError::CommandFailed(format!("dnf list failed"))); }
+        if !result.status.success() {
+            return Err(DnfError::CommandFailed(format!("dnf list failed")));
+        }
         Ok(String::from_utf8_lossy(&result.stdout).to_string())
     }
 
     pub fn files(&self, package: &str) -> Result<String, DnfError> {
         self.check_dnf_available()?;
-        let result = Command::new("dnf").arg("repoquery").arg("-l").arg(package).output()?;
-        if !result.status.success() { return Err(DnfError::CommandFailed(format!("dnf repoquery failed"))); }
+        let result = Command::new("dnf")
+            .arg("repoquery")
+            .arg("-l")
+            .arg(package)
+            .output()?;
+        if !result.status.success() {
+            return Err(DnfError::CommandFailed(format!("dnf repoquery failed")));
+        }
         Ok(String::from_utf8_lossy(&result.stdout).to_string())
     }
 
     pub fn clean(&self) -> Result<(), DnfError> {
         self.check_dnf_available()?;
         let result = Command::new("dnf").arg("clean").arg("all").output()?;
-        if !result.status.success() { return Err(DnfError::CommandFailed(format!("dnf clean failed"))); }
+        if !result.status.success() {
+            return Err(DnfError::CommandFailed(format!("dnf clean failed")));
+        }
         Ok(())
     }
 
     pub fn autoremove(&self) -> Result<(), DnfError> {
         self.check_dnf_available()?;
         let result = Command::new("dnf").arg("autoremove").arg("-y").output()?;
-        if !result.status.success() { return Err(DnfError::CommandFailed(format!("dnf autoremove failed"))); }
+        if !result.status.success() {
+            return Err(DnfError::CommandFailed(format!("dnf autoremove failed")));
+        }
         Ok(())
     }
 
     pub fn history(&self) -> Result<String, DnfError> {
         self.check_dnf_available()?;
         let result = Command::new("dnf").arg("history").output()?;
-        if !result.status.success() { return Err(DnfError::CommandFailed(format!("dnf history failed"))); }
+        if !result.status.success() {
+            return Err(DnfError::CommandFailed(format!("dnf history failed")));
+        }
         Ok(String::from_utf8_lossy(&result.stdout).to_string())
     }
 }
@@ -174,7 +227,16 @@ mod tests {
         let temp_dir = tempdir().unwrap();
         let path = temp_dir.path().join("dnf.json");
         let mut mgr = DnfManager::new(path.clone()).unwrap();
-        mgr.packages.insert("test".to_string(), Package { name: "test".to_string(), version: None, release: None, installed: true, installed_at: Some(Utc::now()) });
+        mgr.packages.insert(
+            "test".to_string(),
+            Package {
+                name: "test".to_string(),
+                version: None,
+                release: None,
+                installed: true,
+                installed_at: Some(Utc::now()),
+            },
+        );
         mgr.save().unwrap();
         let loaded = DnfManager::new(path).unwrap();
         assert_eq!(loaded.packages.len(), 1);

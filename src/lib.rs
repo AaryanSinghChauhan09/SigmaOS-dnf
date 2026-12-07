@@ -87,7 +87,7 @@ impl DnfManager {
         self.check_dnf_available()?;
         let result = Command::new("dnf").arg("install").args(packages).output()?;
         if !result.status.success() {
-            return Err(DnfError::CommandFailed(format!("dnf install failed")));
+            return Err(DnfError::CommandFailed("dnf install failed".to_string()));
         }
         for pkg in packages {
             self.packages.insert(
@@ -108,7 +108,7 @@ impl DnfManager {
         self.check_dnf_available()?;
         let result = Command::new("dnf").arg("remove").args(packages).output()?;
         if !result.status.success() {
-            return Err(DnfError::CommandFailed(format!("dnf remove failed")));
+            return Err(DnfError::CommandFailed("dnf remove failed".to_string()));
         }
         for pkg in packages {
             if let Some(p) = self.packages.get_mut(pkg) {
@@ -123,7 +123,7 @@ impl DnfManager {
         self.check_dnf_available()?;
         let result = Command::new("dnf").arg("update").output()?;
         if !result.status.success() {
-            return Err(DnfError::CommandFailed(format!("dnf update failed")));
+            return Err(DnfError::CommandFailed("dnf update failed".to_string()));
         }
         Ok(())
     }
@@ -132,7 +132,7 @@ impl DnfManager {
         self.check_dnf_available()?;
         let result = Command::new("dnf").arg("upgrade").arg("-y").output()?;
         if !result.status.success() {
-            return Err(DnfError::CommandFailed(format!("dnf upgrade failed")));
+            return Err(DnfError::CommandFailed("dnf upgrade failed".to_string()));
         }
         Ok(())
     }
@@ -141,7 +141,7 @@ impl DnfManager {
         self.check_dnf_available()?;
         let result = Command::new("dnf").arg("search").arg(query).output()?;
         if !result.status.success() {
-            return Err(DnfError::CommandFailed(format!("dnf search failed")));
+            return Err(DnfError::CommandFailed("dnf search failed".to_string()));
         }
         Ok(String::from_utf8_lossy(&result.stdout).to_string())
     }
@@ -150,7 +150,7 @@ impl DnfManager {
         self.check_dnf_available()?;
         let result = Command::new("dnf").arg("info").arg(package).output()?;
         if !result.status.success() {
-            return Err(DnfError::CommandFailed(format!("dnf info failed")));
+            return Err(DnfError::CommandFailed("dnf info failed".to_string()));
         }
         Ok(String::from_utf8_lossy(&result.stdout).to_string())
     }
@@ -163,7 +163,7 @@ impl DnfManager {
             Command::new("dnf").arg("list").arg("installed").output()?
         };
         if !result.status.success() {
-            return Err(DnfError::CommandFailed(format!("dnf list failed")));
+            return Err(DnfError::CommandFailed("dnf list failed".to_string()));
         }
         Ok(String::from_utf8_lossy(&result.stdout).to_string())
     }
@@ -176,7 +176,7 @@ impl DnfManager {
             .arg(package)
             .output()?;
         if !result.status.success() {
-            return Err(DnfError::CommandFailed(format!("dnf repoquery failed")));
+            return Err(DnfError::CommandFailed("dnf repoquery failed".to_string()));
         }
         Ok(String::from_utf8_lossy(&result.stdout).to_string())
     }
@@ -185,7 +185,7 @@ impl DnfManager {
         self.check_dnf_available()?;
         let result = Command::new("dnf").arg("clean").arg("all").output()?;
         if !result.status.success() {
-            return Err(DnfError::CommandFailed(format!("dnf clean failed")));
+            return Err(DnfError::CommandFailed("dnf clean failed".to_string()));
         }
         Ok(())
     }
@@ -194,7 +194,7 @@ impl DnfManager {
         self.check_dnf_available()?;
         let result = Command::new("dnf").arg("autoremove").arg("-y").output()?;
         if !result.status.success() {
-            return Err(DnfError::CommandFailed(format!("dnf autoremove failed")));
+            return Err(DnfError::CommandFailed("dnf autoremove failed".to_string()));
         }
         Ok(())
     }
@@ -203,7 +203,7 @@ impl DnfManager {
         self.check_dnf_available()?;
         let result = Command::new("dnf").arg("history").output()?;
         if !result.status.success() {
-            return Err(DnfError::CommandFailed(format!("dnf history failed")));
+            return Err(DnfError::CommandFailed("dnf history failed".to_string()));
         }
         Ok(String::from_utf8_lossy(&result.stdout).to_string())
     }

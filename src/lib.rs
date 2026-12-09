@@ -85,7 +85,11 @@ impl DnfManager {
 
     pub fn install(&mut self, packages: &[String]) -> Result<(), DnfError> {
         self.check_dnf_available()?;
-        let result = Command::new("dnf").arg("install").args(packages).output()?;
+        let result = Command::new("dnf")
+            .arg("install")
+            .arg("-y")
+            .args(packages)
+            .output()?;
         if !result.status.success() {
             return Err(DnfError::CommandFailed("dnf install failed".to_string()));
         }
@@ -106,7 +110,11 @@ impl DnfManager {
 
     pub fn remove(&mut self, packages: &[String]) -> Result<(), DnfError> {
         self.check_dnf_available()?;
-        let result = Command::new("dnf").arg("remove").args(packages).output()?;
+        let result = Command::new("dnf")
+            .arg("remove")
+            .arg("-y")
+            .args(packages)
+            .output()?;
         if !result.status.success() {
             return Err(DnfError::CommandFailed("dnf remove failed".to_string()));
         }
@@ -121,7 +129,7 @@ impl DnfManager {
 
     pub fn update(&self) -> Result<(), DnfError> {
         self.check_dnf_available()?;
-        let result = Command::new("dnf").arg("update").output()?;
+        let result = Command::new("dnf").arg("update").arg("-y").output()?;
         if !result.status.success() {
             return Err(DnfError::CommandFailed("dnf update failed".to_string()));
         }

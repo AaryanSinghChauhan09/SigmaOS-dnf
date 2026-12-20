@@ -27,9 +27,6 @@ sigmaos-dnf info <package>
 # List installed packages
 sigmaos-dnf list [query]
 
-# Check system consistency
-sigmaos-dnf check [package]
-
 # List package files
 sigmaos-dnf files <package>
 

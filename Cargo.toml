@@ -3,7 +3,7 @@ name = "sigmaos_dnf"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "SigmaOS component: DNF package manager wrapper"
+description = "Universal DNF wrapper for SigmaOS. Delegates to the system's dnf/yum while tracking installs in the SigmaOS solver DB. Supports install, remove, and search actions. Reads /etc/os-release to select the correct Fedora / RHEL / CentOS mirrors."
 
 [lib]
 name = "sigmaos_dnf"

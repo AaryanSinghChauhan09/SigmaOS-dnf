@@ -8,7 +8,7 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-dnf
 - **Description:** Universal DNF wrapper for SigmaOS. Delegates to the system's dnf/yum while tracking installs in the SigmaOS solver DB. Supports install, remove, and search actions. Reads /etc/os-release to select the correct Fedora / RHEL / CentOS mirrors.
-- **Implementation:** Rust crate — 2 source file(s), ~396 LOC
+- **Implementation:** Rust — 2 source file(s), ~396 LOC + 1 shell script(s), ~77 LOC
 - **Language:** rust · **Maturity:** Stable
 - **Tests:** no `tests/` dir · **CI workflows:** 1
 - **Last commit:** docs(readme): drop nonexistent 'check' command (2026-12-20)

@@ -3,7 +3,7 @@
 # ---
 
 [component]
-name = "sigmaos-dnf"
+name = "SigmaOS-dnf"
 kind = "package_manager"
 version = "0.1.0"
 format = "rpm-pkg"

@@ -8,6 +8,7 @@ kind = "package_manager"
 version = "0.1.0"
 format = "rpm-pkg"
 id = "sigmaos-dnf"
+language = "rust"
 license = "GPL-3.0-or-later"
 description = "Universal DNF wrapper for SigmaOS. Delegates to the system's dnf/yum while tracking installs in the SigmaOS solver DB. Supports install, remove, and search actions. Reads /etc/os-release to select the correct Fedora / RHEL / CentOS mirrors."
 
